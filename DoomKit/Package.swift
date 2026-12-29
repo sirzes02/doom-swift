@@ -14,6 +14,7 @@ let package = Package(
     targets: [
         .target(
             name: "DoomKit",
+            resources: [.process("Resources")],
             swiftSettings: [
                 .strictMemorySafety(),
                 .treatAllWarnings(as: .error),

@@ -11,7 +11,7 @@ At the end: the arithmetic of the whole game.
 - [x] `m_fixed` → `Math/Fixed`: structs, operators, overflow, protocols that add code, literals
 - [x] `m_random` → `Math/Random`: noncopyable types, `InlineArray`, `mutating`, `inout`
 - [x] `m_bbox`, `r_defs.h` (vertex_t) → `Math/BoundingBox`, `Point`: memberwise initializers, optionals, value semantics
-- [ ] `tables`, `r_main` (R_PointToAngle) → `Math/Angle`: unsigned arithmetic, resources of a package, `static let`
+- [x] `tables`, `r_main` (R_PointToAngle) → `Math/Angle`: unsigned arithmetic, resources of a package, `static let`
 - [ ] `m_argv` → `App/Arguments`: `subscript`, `if let`, `guard`, collections
 
 ## Phase 2: the WAD file — safe memory
