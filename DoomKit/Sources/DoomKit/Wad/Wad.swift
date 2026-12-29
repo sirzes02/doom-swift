@@ -83,6 +83,11 @@ extension Wad {
         self.init(lumps: [Lump(name: name, data: data)])
     }
 
+    /// W_InitMultipleFiles: each file can replace the lumps of the ones before it.
+    init(contentsOf urls: [URL]) throws {
+        self = try urls.map(Wad.init(contentsOf:)).reduce(Wad(lumps: []), +)
+    }
+
     /// Reads one entry of the directory (filelump_t).
     private static func lump(at offset: Int, in data: Data) throws(WadError) -> Lump {
         let bytes = data.bytes

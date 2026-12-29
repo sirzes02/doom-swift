@@ -2,16 +2,23 @@ import DoomKit
 import Foundation
 
 /// Lists the contents of WAD files: `swift run --package-path DoomKit wadlist wads/doom1.wad`
+///
+/// With `-map E1M1` at the end, it draws that map as an SVG image instead.
 @main
 struct WadList {
     static func main() {
-        let paths = CommandLine.arguments.dropFirst()
-        guard !paths.isEmpty else {
-            fail("Usage: wadlist file.wad [more files]")
+        let words = CommandLine.arguments.dropFirst().split(separator: "-map", maxSplits: 1)
+        guard let paths = words.first else {
+            fail("Usage: wadlist file.wad [more files] [-map name]")
         }
 
         do {
-            try print(WadListing(contentsOf: paths.map { URL(filePath: $0) }))
+            let files = paths.map { URL(filePath: $0) }
+            if let name = words.dropFirst().first?.first {
+                try print(MapSvg(name: name, contentsOf: files))
+            } else {
+                try print(WadListing(contentsOf: files))
+            }
         } catch {
             fail("\(error)")
         }

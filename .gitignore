@@ -4,3 +4,5 @@ xcuserdata/
 /reference/
 /wads/
 *.wad
+# The maps that wadlist draws
+*.svg

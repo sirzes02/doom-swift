@@ -9,8 +9,7 @@ package struct WadListing {
 
     /// Reads the files as the game does with `-file`: each one can replace the lumps of the ones before it.
     package init(contentsOf urls: [URL]) throws {
-        let wads = try urls.map(Wad.init(contentsOf:))
-        try self.init(wads.reduce(Wad(lumps: []), +))
+        try self.init(Wad(contentsOf: urls))
     }
 
     init(_ wad: Wad) throws(WadError) {
