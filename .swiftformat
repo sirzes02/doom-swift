@@ -1,0 +1,25 @@
+# SwiftFormat configuration, used by scripts/format.sh and scripts/hooks/pre-commit
+
+--swift-version 6.4
+--exclude .build,DerivedData,reference
+
+# Layout
+--indent 4
+--max-width 120
+
+# Keep existing line breaks (no forced one-per-line wrapping)
+--wrap-arguments preserve
+--wrap-parameters preserve
+--wrap-collections preserve
+--func-attributes preserve
+--type-attributes preserve
+--var-attributes preserve
+
+# No trailing commas in multiline collections or argument lists
+--trailing-commas never
+
+# Keep file headers: ported files start with their origin, copyright and license
+--header ignore
+
+# Keep numbers as in the original source, so the tables are easy to compare
+--disable numberFormatting

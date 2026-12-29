@@ -1,0 +1,70 @@
+name: Tests
+
+# A change that only touches documentation builds nothing
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE"
+
+permissions:
+  contents: read
+
+# A new push to the same branch cancels the run that is still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Format, lint, tests and build
+    runs-on: xcode-27
+    timeout-minutes: 20
+
+    env:
+      # The runner uses an older Xcode by default
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      SWIFTFORMAT_VERSION: 0.64.8
+      SWIFTLINT_VERSION: 0.65.1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install SwiftFormat and SwiftLint
+        run: |
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          curl -fsSL -o "$RUNNER_TEMP/swiftformat.zip" \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/$SWIFTFORMAT_VERSION/swiftformat.zip"
+          curl -fsSL -o "$RUNNER_TEMP/swiftlint.zip" \
+            "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/portable_swiftlint.zip"
+          unzip -oq "$RUNNER_TEMP/swiftformat.zip" swiftformat -d "$bin"
+          unzip -oq "$RUNNER_TEMP/swiftlint.zip" swiftlint -d "$bin"
+          chmod +x "$bin/swiftformat" "$bin/swiftlint"
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Check the format
+        run: swiftformat --lint .
+
+      - name: Lint
+        run: swiftlint lint --strict
+
+      - name: Test DoomKit
+        run: swift test --package-path DoomKit
+
+      - name: Build the app
+        run: >-
+          xcodebuild build
+          -project Doom.xcodeproj
+          -scheme Doom
+          -destination 'generic/platform=macOS'
+          CODE_SIGNING_ALLOWED=NO
+          SWIFT_TREAT_WARNINGS_AS_ERRORS=YES

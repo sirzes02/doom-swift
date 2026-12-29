@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "0A582DAC-74F9-4F3F-B0E7-B4CBDA438854",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "DoomKitTests",
+        "name" : "DoomKitTests"
+      }
+    }
+  ],
+  "version" : 1
+}
