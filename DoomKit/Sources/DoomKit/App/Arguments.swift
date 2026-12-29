@@ -8,7 +8,10 @@ struct Arguments {
         case episode
         case fast
         case file
+        case map
         case noMonsters = "nomonsters"
+        case palette
+        case picture
         case respawn
         case skill
         case turbo
@@ -20,6 +23,11 @@ struct Arguments {
     /// Takes the words after the name of the program.
     init(_ words: some Sequence<String>) {
         self.words = Array(words)
+    }
+
+    /// The words before the first option.
+    var files: ArraySlice<String> {
+        words.prefix { !$0.hasPrefix("-") }
     }
 
     /// Whether the option was given.

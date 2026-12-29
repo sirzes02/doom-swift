@@ -43,6 +43,11 @@ struct ArgumentsTests {
         #expect(Arguments(["-\(option.rawValue)"]).contains(option))
     }
 
+    @Test func `the files are the words before the options`() {
+        #expect(Arguments(["a.wad", "b.wad", "-map", "E1M1"]).files == ["a.wad", "b.wad"])
+        #expect(arguments.files.isEmpty)
+    }
+
     @Test func `without words there is nothing`() {
         #expect(!Arguments([]).contains(.fast))
     }

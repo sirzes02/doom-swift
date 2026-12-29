@@ -29,7 +29,7 @@ At the end: the title screen saved as an image file.
 
 - [x] `v_video`, `r_defs.h` (patch_t) → `Video/Patch`, `Screen`: iterators, `~Copyable`, `borrowing`, `MutableSpan`
 - [x] Not in the original → `Tools/MapSvg`, `SvgElement`: the maps as images, result builders, patterns
-- [ ] `v_video` (gammatable), `i_video` (I_SetPalette) → `Video/Palette` and the title screen as an image file
+- [x] `v_video` (gammatable), `i_video` (I_SetPalette) → `Video/Palette`, `Tools/Picture`, `WadTool`: `unsafe`, C interoperability, frameworks of the system
 
 ## Phase 4: window and input — concurrency and Metal
 
