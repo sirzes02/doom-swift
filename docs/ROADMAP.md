@@ -20,7 +20,7 @@ At the end: the arithmetic of the whole game.
 At the end: a program that lists the contents of `doom1.wad`.
 
 - [x] `w_wad` → `Wad/Wad`, `Lump`: `Data`, `Span` and `RawSpan`, typed `throws`, enums with values
-- [ ] `doomdata.h` → `Wad/MapData`: generics, protocols with associated types, `OptionSet`
+- [x] `doomdata.h` → `Wad/MapData`, `MapRecords`, `WadRecord`: protocols, generics, `inout`, `OptionSet`
 
 ## Phase 3: pictures — closures and builders
 
