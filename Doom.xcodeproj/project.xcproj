@@ -16,6 +16,12 @@
     { "kind": "folder", "path": "Doom", "target-membership": [ "Doom" ] },
     {
       "kind": "group",
+      "path": "docs",
+      "children": [
+        { "path": "ROADMAP.md" },
+      ],
+    }, {
+      "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Doom.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },

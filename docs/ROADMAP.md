@@ -1,0 +1,67 @@
+# Roadmap
+
+The files of `reference/DOOM/linuxdoom-1.10/`, in the order we port them, with the part of Swift each one teaches.
+Everything is written from scratch from the original C, not migrated from the other ports.
+Mark a file when its Swift version and tests are done. Names and features may change when we reach them.
+
+## Phase 1: foundations — values and protocols
+
+At the end: the arithmetic of the whole game.
+
+- [x] `m_fixed` → `Math/Fixed`: structs, operators, overflow, protocols that add code, literals
+- [x] `m_random` → `Math/Random`: noncopyable types, `InlineArray`, `mutating`, `inout`
+- [ ] `m_bbox` → `Math/BoundingBox`: memberwise initializers, optionals, value semantics
+- [ ] `tables`, `r_main` (R_PointToAngle) → `Math/Angle`: unsigned arithmetic, resources of a package, `static let`
+- [ ] `m_argv` → `App/Arguments`: `subscript`, `if let`, `guard`, collections
+
+## Phase 2: the WAD file — safe memory
+
+At the end: a program that lists the contents of `doom1.wad`.
+
+- [ ] `w_wad` → `Wad/Wad`, `Lump`: `Data`, `Span` and `RawSpan`, typed `throws`, enums with values
+- [ ] `doomdata.h` → `Wad/MapData`: generics, protocols with associated types, `OptionSet`
+
+## Phase 3: pictures — closures and builders
+
+At the end: the title screen saved as an image file.
+
+- [ ] `v_video` → `Video/Screen`, `Patch`, `Palette`: `MutableSpan`, two-index subscripts, borrowing and consuming
+
+## Phase 4: window and input — concurrency and Metal
+
+At the end: the title screen in a window.
+
+- [ ] `d_event.h` → `App/Event`, `Key`: enums with associated values, exhaustive `switch`
+- [ ] `i_system`, `i_video`, `i_main` → the app: `@MainActor`, `Sendable`, `NSViewRepresentable`, Metal
+
+## Phase 5: the renderer — fast Swift
+
+At the end: walking through E1M1 in 3D, without collisions.
+
+- [ ] `r_defs.h`, `p_setup` → `Play/Level`: classes and structs, reference cycles, `unowned`
+- [ ] `r_main`, `r_bsp`, `r_data`, `r_draw` → `Render`: hot loops, exclusivity, generic specialization
+- [ ] `r_segs`, `r_plane`, `r_sky`, `r_things` → `Render`: generics with values, measuring with Instruments
+
+## Phase 6: the simulation — designing with types
+
+At the end: the game can be played.
+
+- [ ] `info`, `sounds.h` → `Play`: enums, key paths, a macro of our own
+- [ ] `d_think.h`, `p_tick`, `p_mobj`, `p_map*`, `p_sight` → `Play`: `some` and `any`, sequences and iterators
+- [ ] `p_inter`, `p_user`, `p_pspr`, `p_enemy` → `Play`: pattern matching, `OptionSet`, property wrappers
+- [ ] `p_doors`, `p_plats`, `p_floor`, `p_ceilng`, `p_switch`, `p_telept`, `p_spec`, `p_lights` → `Play`: protocols with default code
+
+## Phase 7: the game around it — building a DSL
+
+At the end: the whole game, with menus, demos and saved games.
+
+- [ ] `d_main`, `g_game` → `Game`: state machines with enums
+- [ ] `m_menu`, `m_cheat`, `m_misc` → `UI`: result builders, `Codable`
+- [ ] `st_*`, `hu_*`, `am_map`, `wi_stuff`, `f_*` → `UI`
+- [ ] `p_saveg` → `Game`
+
+## Phase 8: sound — actors
+
+At the end: the port is finished.
+
+- [ ] `s_sound`, `sounds`, `i_sound` → `Sound`: actors, `AsyncStream`, atomics, `AVAudioEngine`
