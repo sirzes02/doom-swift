@@ -21,6 +21,7 @@ At the end: a program that lists the contents of `doom1.wad`.
 
 - [x] `w_wad` → `Wad/Wad`, `Lump`: `Data`, `Span` and `RawSpan`, typed `throws`, enums with values
 - [x] `doomdata.h` → `Wad/MapData`, `MapRecords`, `WadRecord`: protocols, generics, `inout`, `OptionSet`
+- [x] Not in the original → `Wad/WadListing` and the program `wadlist`: `package` access, `Regex`, string interpolation
 
 ## Phase 3: pictures — closures and builders
 

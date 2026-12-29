@@ -2,6 +2,15 @@
 
 import PackageDescription
 
+/// The same rules for all our code.
+let settings: [SwiftSetting] = [
+    .strictMemorySafety(),
+    .treatAllWarnings(as: .error),
+    .enableUpcomingFeature("ExistentialAny"),
+    .enableUpcomingFeature("InternalImportsByDefault"),
+    .enableUpcomingFeature("MemberImportVisibility")
+]
+
 let package = Package(
     name: "DoomKit",
     platforms: [.macOS(.v27)],
@@ -15,17 +24,17 @@ let package = Package(
         .target(
             name: "DoomKit",
             resources: [.process("Resources")],
-            swiftSettings: [
-                .strictMemorySafety(),
-                .treatAllWarnings(as: .error),
-                .enableUpcomingFeature("ExistentialAny"),
-                .enableUpcomingFeature("InternalImportsByDefault"),
-                .enableUpcomingFeature("MemberImportVisibility")
-            ]
+            swiftSettings: settings
+        ),
+        .executableTarget(
+            name: "wadlist",
+            dependencies: ["DoomKit"],
+            swiftSettings: settings
         ),
         .testTarget(
             name: "DoomKitTests",
-            dependencies: ["DoomKit"]
+            dependencies: ["DoomKit"],
+            swiftSettings: settings
         )
     ]
 )
