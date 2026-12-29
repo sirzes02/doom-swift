@@ -12,7 +12,8 @@ At the end: the arithmetic of the whole game.
 - [x] `m_random` → `Math/Random`: noncopyable types, `InlineArray`, `mutating`, `inout`
 - [x] `m_bbox`, `r_defs.h` (vertex_t) → `Math/BoundingBox`, `Point`: memberwise initializers, optionals, value semantics
 - [x] `tables`, `r_main` (R_PointToAngle) → `Math/Angle`: unsigned arithmetic, resources of a package, `static let`
-- [ ] `m_argv` → `App/Arguments`: `subscript`, `if let`, `guard`, collections
+- [x] `m_argv` → `App/Arguments`: enums with raw values, generic subscripts, `flatMap`, slices
+- [x] `doomtype.h`, `m_swap`, `z_zone`: nothing to port, Swift replaces them
 
 ## Phase 2: the WAD file — safe memory
 
