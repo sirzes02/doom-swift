@@ -5,11 +5,26 @@
 ///
 /// 0 is east, and it grows counterclockwise: 90 degrees is north.
 struct Angle: Hashable, BitwiseCopyable {
+    static let degrees45 = Angle(bits: 0x2000_0000)
     static let degrees90 = Angle(bits: 0x4000_0000)
     static let degrees180 = Angle(bits: 0x8000_0000)
     static let degrees270 = Angle(bits: 0xC000_0000)
 
     let bits: UInt32
+}
+
+// MARK: - Other ways to make an angle
+
+extension Angle {
+    /// The one that has this position in the tables.
+    init(fineIndex: Int) {
+        bits = UInt32(fineIndex) << 19
+    }
+
+    /// As P_SpawnMapThing: the things of a map only look in 8 directions.
+    init(degrees: Int) {
+        bits = UInt32(truncatingIfNeeded: degrees / 45) &* Self.degrees45.bits
+    }
 }
 
 // MARK: - Arithmetic
@@ -28,6 +43,13 @@ extension Angle: AdditiveArithmetic {
 
     static prefix func - (value: Angle) -> Angle {
         zero - value
+    }
+}
+
+/// Without a sign: -10 degrees are 350, so they are greater than 90.
+extension Angle: Comparable {
+    static func < (lhs: Angle, rhs: Angle) -> Bool {
+        lhs.bits < rhs.bits
     }
 }
 

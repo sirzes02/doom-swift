@@ -5,6 +5,14 @@ struct ScreenTests {
     /// Two columns: the first one with a hole in the middle.
     private let patch = Patch(lump(height: 3, columns: [[(0, [1]), (2, [2])], [(0, [3, 4, 5])]]))
 
+    @Test func `a part of a column can be painted`() {
+        var screen = Screen()
+        screen.fill(column: 3, rows: 1 ..< 3, color: 7)
+        screen.fill(column: 4, rows: 5 ..< 5, color: 7)
+        #expect((0 ..< 4).map { screen[3, $0] } == [0, 7, 7, 0])
+        #expect(screen.pixels.count { $0 == 7 } == 2)
+    }
+
     @Test func `a pixel is at its column and its row`() {
         var screen = Screen()
         screen[319, 199] = 7

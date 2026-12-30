@@ -48,6 +48,14 @@ struct Screen: ~Copyable {
         }
     }
 
+    /// Paints a part of a column with a single color.
+    mutating func fill(column x: Int, rows: Range<Int>, color: UInt8) {
+        var target = pixels.mutableSpan
+        for y in rows {
+            target[y * Self.width + x] = color
+        }
+    }
+
     /// V_CopyRect: copies a part of another screen to the same place or to a different one.
     mutating func copy(from source: borrowing Screen, columns: Range<Int>, rows: Range<Int>, toX x: Int, y: Int) {
         for (offset, row) in rows.enumerated() {

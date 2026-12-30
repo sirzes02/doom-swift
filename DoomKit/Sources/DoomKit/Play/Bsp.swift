@@ -13,6 +13,18 @@ indirect enum Bsp {
         case let .node(node, right, left): (node.isOnLeft(point) ? left : right).subSector(at: point)
         }
     }
+
+    /// R_RenderBSPNode: goes through the pieces from near to far, until `body` says that it does not want more.
+    @discardableResult
+    func visit(from point: Point, _ body: (SubSector) -> Bool) -> Bool {
+        switch self {
+        case let .subSector(subSector):
+            return body(subSector)
+        case let .node(node, right, left):
+            let (near, far) = node.isOnLeft(point) ? (left, right) : (right, left)
+            return near.visit(from: point, body) && far.visit(from: point, body)
+        }
+    }
 }
 
 extension MapNode {

@@ -9,7 +9,7 @@ struct LevelTests {
         #expect(step.right.sector === level.sectors[0])
         #expect(step.left?.sector === level.sectors[1])
         #expect(level.lines[0].left == nil)
-        #expect(step.start == Point(x: 100, y: 0))
+        #expect(step.start == Point(x: 100, y: 100))
         #expect(level.playerStart?.position == Point(x: 50, y: 50))
     }
 
@@ -50,6 +50,24 @@ struct LevelTests {
         let level = try Level(twoRooms())
         #expect(level.bsp.subSector(at: Point(x: 99, y: 50)).sector === level.sectors[0])
         #expect(level.bsp.subSector(at: Point(x: 101, y: 50)).sector === level.sectors[1])
+    }
+
+    @Test func `the pieces are visited from near to far, until one is enough`() throws {
+        let level = try Level(twoRooms())
+        var visited: [Int] = []
+        let isComplete = level.bsp.visit(from: Point(x: 150, y: 50)) { subSector in
+            visited.append(subSector.segs.startIndex)
+            return true
+        }
+        #expect(visited == [4, 0])
+        #expect(isComplete)
+
+        visited = []
+        level.bsp.visit(from: Point(x: 50, y: 50)) { subSector in
+            visited.append(subSector.segs.startIndex)
+            return false
+        }
+        #expect(visited == [0])
     }
 
     @Test func `nothing is left when the level ends`() throws {
@@ -110,9 +128,13 @@ private let shareware = URL(filePath: #filePath)
 ///     | 0 | 1 |     0   2 ...
 ///     1---0---5
 func twoRooms() throws -> MapData {
+    try MapData(name: "E1M1", from: Wad(lumps: twoRoomsLumps()))
+}
+
+func twoRoomsLumps() -> [Lump] {
     let vertexes = [100, 0, 0, 0, 0, 100, 100, 100, 200, 100, 200, 0]
     let walls = [(0, 1, 0), (1, 2, 0), (2, 3, 0), (3, 4, 1), (4, 5, 1), (5, 0, 1)]
-    let lines = walls.enumerated().flatMap { [$1.0, $1.1, 1, 0, 0, $0, -1] } + [0, 3, 4, 0, 0, 6, 7]
+    let lines = walls.enumerated().flatMap { [$1.0, $1.1, 1, 0, 0, $0, -1] } + [3, 0, 4, 0, 0, 6, 7]
     let sides = (walls.map { ("BRICK", $0.2) } + [("-", 0), ("-", 1)]).reduce(into: Data()) { data, side in
         data += words([0, 0]) + name("-") + name("-") + name(side.0) + words([side.1])
     }
@@ -120,9 +142,11 @@ func twoRooms() throws -> MapData {
         data += words([floor, 128]) + name("FLOOR") + name("CEIL") + words([160, 0, 0])
     }
     let segs = [0, 1, 2, 6, 3, 4, 5].flatMap { line in
-        let ends = line == 6 ? (0, 3) : (walls[line].0, walls[line].1)
-        return [ends.0, ends.1, 0, line, 0, 0]
-    } + [3, 0, 0, 6, 1, 0]
+        let ends = line == 6 ? (3, 0) : (walls[line].0, walls[line].1)
+        // To the west, to the north, to the east and to the south
+        let angle = [-0x8000, 0x4000, 0, 0, -0x4000, -0x8000, -0x4000][line]
+        return [ends.0, ends.1, angle, line, 0, 0]
+    } + [0, 3, 0x4000, 6, 1, 0]
 
     let lumps = [
         ("E1M1", Data()), ("THINGS", words([50, 50, 0, 1, 7])), ("LINEDEFS", words(lines)), ("SIDEDEFS", sides),
@@ -131,7 +155,7 @@ func twoRooms() throws -> MapData {
         ("NODES", words([100, 0, 0, 100, 100, 0, 100, 200, 100, 0, 0, 100, -0x8000 + 1, -0x8000])),
         ("SECTORS", sectors), ("REJECT", Data()), ("BLOCKMAP", Data())
     ]
-    return try MapData(name: "E1M1", from: Wad(lumps: lumps.map { Lump(name: $0, data: $1) }))
+    return lumps.map { Lump(name: $0, data: $1) }
 }
 
 private func words(_ values: [Int]) -> Data {

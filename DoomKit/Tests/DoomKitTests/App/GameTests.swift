@@ -23,30 +23,37 @@ struct GameTests {
         #expect(frame.colors.count == Palette.size)
     }
 
-    @Test func `the imp moves with the time and the keys`() throws {
+    @Test func `the Enter key goes from the title to the map, and W walks`() throws {
         let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         try wad(color: 1).write(to: folder.appending(path: "doom1.wad"))
 
         var game = try Game(environment: ["DOOMWADDIR": folder.path])
-        #expect(game.frame().pixels.firstIndex(of: 9) == 120 * Frame.width + 160)
-
-        game.handle(.keyDown("d"))
+        let title = game.frame().pixels
+        game.handle(.keyDown("w"))
         game.update(at: .now + .seconds(60))
-        #expect(game.frame().pixels.firstIndex(of: 9) == 120 * Frame.width + 170)
+        #expect(game.frame().pixels == title)
+
+        game.handle(.keyDown(.enter))
+        let first = game.frame().pixels
+        #expect(first != title)
+
+        game.update(at: .now + .seconds(120))
+        let second = game.frame().pixels
+        #expect(second != first)
 
         game.releaseKeys()
-        game.update(at: .now + .seconds(120))
-        #expect(game.frame().pixels.firstIndex(of: 9) == 120 * Frame.width + 170)
+        game.update(at: .now + .seconds(180))
+        #expect(game.frame().pixels == second)
     }
 
-    /// A WAD with a palette, a title of a single pixel and an imp of another one, of the color 9.
+    /// A WAD with a palette, a title of a single pixel and a map.
     private func wad(color: UInt8) -> Data {
         let lumps = [
             ("PLAYPAL", Data(count: Palette.size)),
             ("TITLEPIC", lump(height: 1, columns: [[(0, [color])]]).data)
-        ] + ImpWalk.sprites.map { ($0, lump(height: 1, columns: [[(0, [9])]]).data) }
+        ] + twoRoomsLumps().map { ($0.name, $0.data) }
         var content = Data()
         var directory = Data()
         for (name, data) in lumps {

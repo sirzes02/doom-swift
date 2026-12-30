@@ -16,6 +16,18 @@ struct AngleTests {
         #expect(Angle(bits: .max).fineIndex == 8191)
     }
 
+    @Test func `an angle can be made from its position in the tables or from degrees`() {
+        #expect(Angle(fineIndex: 2048) == .degrees90)
+        #expect(Angle(degrees: 90) == .degrees90)
+        #expect(Angle(degrees: 315) == -.degrees45)
+        #expect(Angle(degrees: 360) == .zero)
+    }
+
+    @Test func `the angles are compared without a sign`() {
+        #expect(Angle.degrees90 < .degrees180)
+        #expect(-Angle.degrees45 > .degrees270)
+    }
+
     @Test func `the tables have the numbers of the original`() {
         #expect(Tables.sine.prefix(3).map(\.bits) == [25, 75, 125])
         #expect(Tables.tangent.first?.bits == -170_910_304)
