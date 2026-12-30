@@ -42,6 +42,13 @@ struct MapSvgTests {
         #expect(svg.components(separatedBy: "<circle").count == 3)
     }
 
+    @Test func `the lines of the room are green`() throws {
+        let map = try twoRooms()
+        let svg = MapSvg(map, room: Level(map).sectors[0]).description
+        #expect(svg.contains(#"<line x1="100" y1="0" x2="0" y2="0" stroke="lime"/>"#))
+        #expect(svg.components(separatedBy: "lime\"/>").count == 1 + 4 + 1)
+    }
+
     /// Two vertexes; a wall, a step and a door; the player, a monster, and a weapon only for several players.
     private func map() throws -> MapData {
         let parts: KeyValuePairs = [

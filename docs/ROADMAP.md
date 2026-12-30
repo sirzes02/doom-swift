@@ -42,7 +42,7 @@ At the end: the title screen in a window.
 
 At the end: walking through E1M1 in 3D, without collisions.
 
-- [ ] `r_defs.h`, `p_setup` → `Play/Level`: classes and structs, reference cycles, `unowned`
+- [x] `r_defs.h`, `p_setup` → `Play/Level`: classes and structs, reference cycles, `unowned`
 - [ ] `r_main`, `r_bsp`, `r_data`, `r_draw` → `Render`: hot loops, exclusivity, generic specialization
 - [ ] `r_segs`, `r_plane`, `r_sky`, `r_things` → `Render`: generics with values, measuring with Instruments
 

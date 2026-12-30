@@ -7,10 +7,13 @@ package struct MapSvg {
     private let image: SvgElement
 
     package init(name: String, contentsOf urls: [URL]) throws {
-        try self.init(MapData(name: name, from: Wad(contentsOf: urls)))
+        let map = try MapData(name: name, from: Wad(contentsOf: urls))
+        let level = Level(map)
+        self.init(map, room: level.playerStart.map { level.bsp.subSector(at: $0.position).sector })
     }
 
-    init(_ map: MapData) {
+    /// The lines of the room are green.
+    init(_ map: MapData, room: Sector? = nil) {
         let box = BoundingBox(enclosing: map.vertexes) ?? BoundingBox(center: Point(x: 0, y: 0), radius: 0)
         let (left, top) = (Int(box.left) - Self.margin, -Int(box.top) - Self.margin)
         let (right, bottom) = (Int(box.right) + Self.margin, -Int(box.bottom) + Self.margin)
@@ -22,7 +25,12 @@ package struct MapSvg {
         ]) {
             SvgElement("g", ["stroke-width": 8, "stroke-linecap": "round"]) {
                 for line in map.lines {
-                    Self.draw(line, from: map.vertexes[line.start], to: map.vertexes[line.end])
+                    Self.draw(from: map.vertexes[line.start], to: map.vertexes[line.end], color: Self.color(of: line))
+                }
+            }
+            SvgElement("g", ["stroke-width": 20, "stroke-linecap": "round"]) {
+                for line in room?.lines ?? [] {
+                    Self.draw(from: line.start, to: line.end, color: "lime")
                 }
             }
             for thing in map.things where !thing.flags.contains(.onlyMultiplayer) {
@@ -32,9 +40,9 @@ package struct MapSvg {
     }
 
     /// In the map y grows upwards and in an SVG downwards, so every y changes its sign.
-    private static func draw(_ line: MapLine, from start: Point, to end: Point) -> SvgElement {
+    private static func draw(from start: Point, to end: Point, color: String) -> SvgElement {
         SvgElement("line", [
-            "x1": Int(start.x), "y1": -Int(start.y), "x2": Int(end.x), "y2": -Int(end.y), "stroke": color(of: line)
+            "x1": Int(start.x), "y1": -Int(start.y), "x2": Int(end.x), "y2": -Int(end.y), "stroke": color
         ])
     }
 
