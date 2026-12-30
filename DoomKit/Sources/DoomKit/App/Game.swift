@@ -3,7 +3,7 @@
 
 public import Foundation
 
-/// The game, as the app sees it. For now it only shows the title.
+/// The game, as the app sees it. For now it shows the title, with an imp that walks over it.
 public struct Game {
     /// The files that can have the game, in the order in which the original looks for them.
     private static let names = [
@@ -12,6 +12,11 @@ public struct Game {
 
     private let palettes: [Palette]
     private let title: Patch
+    private let impSprites: [Patch]
+
+    private var clock = TicClock()
+    private var keyboard = Keyboard()
+    private var imp = ImpWalk()
 
     /// Looks for the WAD in the folder that DOOMWADDIR says, as the original, or in `wads`.
     public init(environment: [String: String] = ProcessInfo.processInfo.environment) throws {
@@ -24,12 +29,30 @@ public struct Game {
         let wad = try Wad(contentsOf: file)
         palettes = try Palette.all(in: wad["PLAYPAL"])
         title = try Patch(wad["TITLEPIC"])
+        impSprites = try ImpWalk.sprites.map { try Patch(wad[$0]) }
+    }
+
+    public mutating func handle(_ event: Event) {
+        keyboard.handle(event)
+    }
+
+    /// For when the window stops getting the keys: it will not know when they are released.
+    public mutating func releaseKeys() {
+        keyboard.releaseAll()
+    }
+
+    /// Moves the game until now. It can be nothing: the monitor shows more pictures per second than the tics.
+    public mutating func update(at now: SuspendingClock.Instant = .now) {
+        for _ in 0 ..< clock.newTics(at: now) {
+            imp.update(keyboard)
+        }
     }
 
     /// What has to be on the window now.
     public func frame() -> Frame {
         var screen = Screen()
         screen.draw(title)
+        screen.draw(impSprites[imp.step], x: imp.x, y: imp.y)
         return Frame(pixels: screen.pixels, colors: palettes[0].bytes)
     }
 }

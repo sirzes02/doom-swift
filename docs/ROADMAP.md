@@ -36,7 +36,7 @@ At the end: the title screen saved as an image file.
 At the end: the title screen in a window.
 
 - [x] `d_main` (IdentifyVersion), `i_video` (I_FinishUpdate), `i_main` → `App/Game` and the app: `public`, `Sendable`, `@MainActor`, `NSViewRepresentable`, Metal
-- [ ] `d_event.h`, `i_system` (I_GetTime), `i_video` (I_GetEvent) → `App/Event`, `Key`, `TicClock`, and an imp that walks: enums with associated values, exhaustive `switch`
+- [x] `d_event.h`, `i_system` (I_GetTime), `i_video` (I_GetEvent) → `App/Event`, `Key`, `TicClock`, and an imp that walks: enums with associated values, exhaustive `switch`
 
 ## Phase 5: the renderer — fast Swift
 

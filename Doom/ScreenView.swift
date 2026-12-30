@@ -5,12 +5,13 @@ import SwiftUI
 struct ScreenView: NSViewRepresentable {
     let renderer: ScreenRenderer
 
-    func makeNSView(context _: Context) -> MTKView {
-        let view = MTKView(frame: .zero, device: renderer.device)
+    func makeNSView(context _: Context) -> GameView {
+        let view = GameView(frame: .zero, device: renderer.device)
         view.colorPixelFormat = .bgra8Unorm
         view.delegate = renderer
+        view.onEvent = renderer.handle
         return view
     }
 
-    func updateNSView(_: MTKView, context _: Context) {}
+    func updateNSView(_: GameView, context _: Context) {}
 }

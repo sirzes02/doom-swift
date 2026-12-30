@@ -5,7 +5,7 @@ import MetalKit
 final class ScreenRenderer: NSObject, MTKViewDelegate {
     let device: any MTLDevice
 
-    private let game: Game
+    private var game: Game
     private let queue: any MTLCommandQueue
     private let pipeline: any MTLRenderPipelineState
 
@@ -25,10 +25,19 @@ final class ScreenRenderer: NSObject, MTKViewDelegate {
         pipeline = try device.makeRenderPipelineState(descriptor: description)
     }
 
+    func handle(_ event: Event) {
+        game.handle(event)
+    }
+
     func mtkView(_: MTKView, drawableSizeWillChange _: CGSize) {}
 
     /// Called for each picture of the monitor. If something is not ready, it waits for the next one.
     func draw(in view: MTKView) {
+        if view.window?.isKeyWindow != true {
+            game.releaseKeys()
+        }
+        game.update()
+
         let frame = game.frame()
         guard let pass = view.currentRenderPassDescriptor,
               let drawable = view.currentDrawable,

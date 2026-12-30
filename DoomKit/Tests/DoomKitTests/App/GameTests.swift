@@ -23,12 +23,30 @@ struct GameTests {
         #expect(frame.colors.count == Palette.size)
     }
 
-    /// A WAD with a palette and a title of a single pixel.
+    @Test func `the imp moves with the time and the keys`() throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try wad(color: 1).write(to: folder.appending(path: "doom1.wad"))
+
+        var game = try Game(environment: ["DOOMWADDIR": folder.path])
+        #expect(game.frame().pixels.firstIndex(of: 9) == 120 * Frame.width + 160)
+
+        game.handle(.keyDown("d"))
+        game.update(at: .now + .seconds(60))
+        #expect(game.frame().pixels.firstIndex(of: 9) == 120 * Frame.width + 170)
+
+        game.releaseKeys()
+        game.update(at: .now + .seconds(120))
+        #expect(game.frame().pixels.firstIndex(of: 9) == 120 * Frame.width + 170)
+    }
+
+    /// A WAD with a palette, a title of a single pixel and an imp of another one, of the color 9.
     private func wad(color: UInt8) -> Data {
         let lumps = [
             ("PLAYPAL", Data(count: Palette.size)),
             ("TITLEPIC", lump(height: 1, columns: [[(0, [color])]]).data)
-        ]
+        ] + ImpWalk.sprites.map { ($0, lump(height: 1, columns: [[(0, [9])]]).data) }
         var content = Data()
         var directory = Data()
         for (name, data) in lumps {
